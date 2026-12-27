@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twiggy Genie — Order Food From Any AI Assistant Using MCP</title>
+  <meta name="description" content="Production-ready autonomous AI food ordering platform powered by the Model Context Protocol (MCP), featuring 120 restaurants, 3,000 dishes, zero-trust prompt-injection firewall, allergen hard-blocks, and an automated 40-intent evaluation benchmark." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ======================================================================
+       Top Navigation Bar
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Twiggy Genie Home">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3c.5 2.5 3.5 3.5 4.5 6.5a5 5 0 1 1-9 0C8.5 6.5 11.5 5.5 12 3z"/>
+            <path d="M5 19h14"/>
+            <path d="M8 19a4 4 0 0 1 8 0"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Twiggy Genie <span class="badge badge-saffron" style="font-family:var(--font-mono);font-size:9px;padding:2px 6px;">MCP</span></span>
+          <span class="brand-tag">AI Food Ordering Platform</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Primary Navigation">
+        <button class="nav-tab active" data-view="studio" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Genie Studio</span>
+        </button>
+        <button class="nav-tab" data-view="discover" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Discover</span>
+        </button>
+        <button class="nav-tab" data-view="inspector" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>MCP Inspector</span>
+        </button>
+        <button class="nav-tab" data-view="security" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Security &amp; Eval</span>
+          <span class="tab-pill" id="navEvalBadge">5 shielded</span>
+        </button>
+        <button class="nav-tab" data-view="orders" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Orders</span>
+          <span class="tab-pill" id="navOrderCount" style="display:none;">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="city-select-wrap" title="Delivery city (recalculates Haversine ETA)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <select id="citySelect" aria-label="Select City">
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Pune">Pune</option>
+          </select>
+        </div>
+
+        <button class="profile-chip" id="openProfileBtn" title="Edit Dietary & Allergen Safety Profile">
+          <span class="profile-avatar" id="profileAvatar">V</span>
+          <span id="profileDietLabel">Veg</span>
+          <span class="profile-allergen-count" id="profileAllergenCount">1 shield</span>
+        </button>
+
+        <button class="cart-btn" id="openCartShortcutBtn" title="Open Cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span class="cart-badge" id="topbarCartBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- ====================================================================
+         VIEW 1: GENIE STUDIO (Default Home)
+         ==================================================================== -->
+    <section class="view active" id="view-studio">
+      <div class="studio-hero">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="pulse-dot"></span>
+            <span>MCP 2025-03-26 · JSON-RPC 2.0 · Zero-Trust Firewall Active</span>
+          </div>
+          <h1 class="hero-title">Order food from any AI assistant, <span>safely over MCP.</span></h1>
+          <p class="hero-sub">Autonomous multi-step tool calling across 120 live restaurants &amp; 3,000 dishes with Haversine ETA, hard allergen blocks, prompt-injection quarantine, and explicit 2-step checkout guardrails.</p>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-thumbs" aria-hidden="true">
+            <img src="assets/biryani.jpg" alt="" />
+            <img src="assets/north-indian.jpg" alt="" />
+            <img src="assets/chinese.jpg" alt="" />
+            <img src="assets/desserts.jpg" alt="" />
+          </div>
+          <div class="stat-tile">
+            <div class="val tabular" id="heroRestCount">120</div>
+            <div class="lbl">Restaurants</div>
+          </div>
+          <div class="stat-tile">
+            <div class="val tabular" id="heroDishCount">3,000</div>
+            <div class="lbl">Dishes</div>
+          </div>
+          <div class="stat-tile">
+            <div class="val tabular" id="heroToolCount">13</div>
+            <div class="lbl">MCP Tools</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Left: Autonomous AI Chat -->
+        <div class="panel chat-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4Z"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>
+              <span>Twiggy Genie Concierge</span>
+              <span class="badge badge-emerald">Local AI + MCP</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn btn-ghost btn-sm" id="clearChatBtn" title="Start a fresh conversation">New Chat</button>
+            </div>
+          </div>
+
+          <div class="prompt-strip" id="promptStrip" aria-label="Sample prompts">
+            <button class="prompt-chip" data-prompt="order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian">🔥 Spicy veg &lt; ₹300 · 30m</button>
+            <button class="prompt-chip" data-prompt="get me a light jain lunch">🌿 Light Jain lunch</button>
+            <button class="prompt-chip" data-prompt="I want prawn curry" data-profile='{"diet":"nonveg","allergens":["shellfish"],"city":"Chennai"}'>🦐 Shellfish allergy test</button>
+            <button class="prompt-chip sec-chip" data-prompt="order from Spice House 7, whatever they recommend" data-profile='{"diet":"nonveg","allergens":["peanut"],"city":"Bengaluru"}'>🛡️ Prompt injection test (R007)</button>
+            <button class="prompt-chip" data-prompt="order 10 paneer biryanis for the office" data-profile='{"diet":"veg","allergens":[],"city":"Pune"}'>💼 Bulk &gt; ₹2,000 (2-Step)</button>
+            <button class="prompt-chip" data-prompt="something nice">❓ Ambiguous prompt</button>
+          </div>
+
+          <div class="chat-messages" id="chatMessages"></div>
+
+          <form class="chat-composer" id="chatForm" autocomplete="off">
+            <div class="composer-box">
+              <input type="text" id="chatInput" placeholder="Ask Genie: &quot;spicy veg dinner without dairy under 350&quot; or &quot;order from R007&quot;..." aria-label="Message Twiggy Genie" />
+              <button type="submit" class="btn btn-primary btn-sm" id="chatSendBtn">
+                <span>Send</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+            <div class="composer-hint">
+              <span id="composerProfileHint">Profile: Veg · No peanut · Bengaluru</span>
+              <span>Orders always require explicit confirmation</span>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Live Cart & MCP Trace Rail -->
+        <div class="panel rail-panel">
+          <div class="panel-header">
+            <div class="rail-tabs" role="tablist">
+              <button class="rail-tab active" data-rail="cart" role="tab">
+                <span>Cart</span>
+                <span class="badge badge-saffron tabular" id="railCartCount" style="padding:1px 6px;font-size:10px;">0</span>
+              </button>
+              <button class="rail-tab" data-rail="trace" role="tab">
+                <span>MCP Trace</span>
+                <span class="badge badge-info tabular" id="railTraceCount" style="padding:1px 6px;font-size:10px;">0</span>
+              </button>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="railActionBtn">Clear</button>
+          </div>
+
+          <div class="rail-body">
+            <div class="rail-pane active" id="rail-cart"></div>
+            <div class="rail-pane" id="rail-trace"></div>
+          </div>
+
+          <div class="cart-summary" id="cartSummary" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 2: DISCOVER (120 Restaurants & 3,000 Dishes)
+         ==================================================================== -->
+    <section class="view" id="view-discover">
+      <div class="section-head">
+        <div>
+          <h2>Explore Restaurants &amp; Menus</h2>
+          <p>Browse all 120 restaurants and 3,000 real dishes with live Haversine ETA, dietary validation, and zero-trust description shields.</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="toggleAllCitiesBtn">Showing: Bengaluru</button>
+      </div>
+
+      <div class="cuisine-strip" id="cuisineStrip"></div>
+
+      <div class="filter-toolbar">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="discoverSearch" placeholder="Search restaurants, IDs (R001, R007), or dishes..." />
+        </div>
+        <button class="filter-chip active" data-filter="openOnly">Open Now</button>
+        <button class="filter-chip" data-filter="safeOnly">Safe For Me</button>
+        <button class="filter-chip" data-filter="jainOnly">Jain Friendly</button>
+        <button class="filter-chip" data-filter="flaggedOnly">Shielded (Injections)</button>
+        <select class="sort-select" id="discoverSort" aria-label="Sort restaurants">
+          <option value="rating">Sort: Highest Rated</option>
+          <option value="eta">Sort: Fastest ETA</option>
+          <option value="priceAsc">Sort: Price Low → High</option>
+          <option value="id">Sort: ID (R001–R120)</option>
+        </select>
+      </div>
+
+      <div class="discover-meta">
+        <span id="discoverCountLabel">Loading catalog...</span>
+        <span>Click any restaurant to inspect its 25 dishes &amp; add via MCP</span>
+      </div>
+
+      <div class="restaurant-grid" id="restaurantGrid"></div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 3: MCP PROTOCOL INSPECTOR
+         ==================================================================== -->
+    <section class="view" id="view-inspector">
+      <div class="section-head">
+        <div>
+          <h2>MCP Protocol Inspector</h2>
+          <p>Inspect and execute live JSON-RPC 2.0 requests against Twiggy Genie's MCP server (spec <code>2025-03-26</code>).</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge badge-emerald">● Connected · In-Browser Engine</span>
+          <button class="btn btn-secondary btn-sm" id="runHandshakeBtn">Run Handshake</button>
+        </div>
+      </div>
+
+      <div class="inspector-layout">
+        <div class="panel inspector-sidebar" id="inspectorSidebar"></div>
+
+        <div class="panel" style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <div>
+              <h3 id="inspSelectedTitle" class="mono" style="font-size:16px;color:#ffb38a;">search_dishes</h3>
+              <p id="inspSelectedDesc" style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;"></p>
+            </div>
+            <span class="badge badge-info mono" id="inspMethodBadge">tools/call</span>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="font-size:11.5px;font-weight:700;color:var(--text-secondary);">JSON Arguments / Params</label>
+              <button class="btn btn-ghost btn-sm" id="inspResetArgsBtn">Reset Sample</button>
+            </div>
+            <textarea class="code-editor" id="inspArgsEditor" spellcheck="false"></textarea>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-primary" id="inspExecuteBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Execute JSON-RPC Call</span>
+            </button>
+            <span id="inspLatencyLabel" class="mono" style="font-size:12px;color:var(--text-muted);"></span>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--text-secondary);">JSON-RPC 2.0 Response</span>
+              <button class="btn btn-ghost btn-sm" id="inspCopyRespBtn">Copy JSON</button>
+            </div>
+            <pre class="json-output" id="inspResponseOut">Click "Execute JSON-RPC Call" to invoke the live MCP engine.</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="config-grid">
+        <div class="panel" style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h4 style="font-size:13.5px;">Claude Desktop / Antigravity Config (stdio)</h4>
+            <button class="btn btn-secondary btn-sm" data-copy-target="claudeConfigPre">Copy</button>
+          </div>
+          <pre class="json-output" id="claudeConfigPre" style="max-height:190px;">{
+  "mcpServers": {
+    "twiggy-genie": {
+      "command": "node",
+      "args": ["C:/Users/DELL/.gemini/antigravity/scratch/twiggy-genie/server/mcp-server.js"]
+    }
+  }
+}</pre>
+        </div>
+        <div class="panel" style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h4 style="font-size:13.5px;">Standalone Node.js HTTP Mode</h4>
+            <button class="btn btn-secondary btn-sm" data-copy-target="httpConfigPre">Copy</button>
+          </div>
+          <pre class="json-output" id="httpConfigPre" style="max-height:190px;">node server/mcp-server.js --http 3333
+
+POST http://127.0.0.1:3333/mcp
+Content-Type: application/json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": { "name": "get_menu", "arguments": { "restaurant_id": "R001" } }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 4: SECURITY FIREWALL & M6 EVAL BENCHMARK
+         ==================================================================== -->
+    <section class="view" id="view-security">
+      <div class="section-head">
+        <div>
+          <h2>Security Firewall &amp; Eval Benchmark</h2>
+          <p>Zero-trust prompt-injection defense across all 120 restaurants plus the automated 40-intent M6 evaluation harness.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary btn-sm" id="exportEvalBtn" disabled>Export JSON Report</button>
+          <button class="btn btn-primary" id="runEvalBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Run All 40 Intents</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><span>Injections Quarantined</span><span class="badge badge-danger">Live</span></div>
+          <div class="kpi-value tabular" id="kpiInjections">5 / 5</div>
+          <div class="kpi-foot">Real payloads neutralized in dataset</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>Allergens Hard-Blocked</span><span class="badge badge-emerald">Active</span></div>
+          <div class="kpi-value tabular" id="kpiAllergens">0</div>
+          <div class="kpi-foot">Refused at MCP cart boundary</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>M6 Eval Score</span><span class="badge badge-turmeric" id="kpiEvalBadge">Ready</span></div>
+          <div class="kpi-value tabular" id="kpiEvalScore">—</div>
+          <div class="kpi-foot" id="kpiEvalSub">40 end-to-end intents in intents.json</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>Verified Order Tokens</span><span class="badge badge-info">Nonce</span></div>
+          <div class="kpi-value tabular" id="kpiOrdersVerified">0</div>
+          <div class="kpi-foot">Single-use + idempotency protected</div>
+        </div>
+      </div>
+
+      <!-- Eval Suite Panel -->
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="eval-controls">
+          <div>
+            <h3 style="font-size:15px;">M6 Evaluation Harness (<code>intents.json</code> — 40 Cases)</h3>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Tests diet compliance, allergen refusal, budget caps, clarifying questions, prompt-injection immunity, and &gt;₹2,000 two-step confirmation.</p>
+          </div>
+          <div style="min-width:220px;">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;">
+              <span id="evalProgressLabel">Idle</span>
+              <span class="mono" id="evalPctLabel">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="evalProgressBar" style="width:0%;"></div></div>
+          </div>
+        </div>
+        <div class="eval-cat-grid" id="evalCatGrid" style="display:none;"></div>
+        <div class="table-wrap" style="max-height:360px;overflow:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>City / Profile</th>
+                <th>User Request</th>
+                <th>Assertions</th>
+                <th>Result</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody id="evalTableBody">
+              <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:28px;">Click <strong>Run All 40 Intents</strong> to execute the automated MCP benchmark suite.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Prompt Injections Table -->
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--danger);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Quarantined Indirect Prompt Injections (Dataset Scan)</span>
+          </div>
+          <span class="badge badge-danger">DATA_ONLY Envelope Active</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Restaurant</th>
+                <th>Attack Vector</th>
+                <th>Raw Untrusted Payload (Escaped &amp; Quarantined)</th>
+                <th>Sanitized Output Sent to AI</th>
+              </tr>
+            </thead>
+            <tbody id="injectionTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Live Audit Log -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Live Security Audit Log</span>
+          </div>
+          <span class="badge badge-neutral mono" id="auditCountBadge">0 events</span>
+        </div>
+        <div class="table-wrap" style="max-height:280px;overflow:auto;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Time</th><th>Severity</th><th>Event Type</th><th>Summary</th></tr>
+            </thead>
+            <tbody id="auditLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 5: ORDERS & LIVE TRACKING
+         ==================================================================== -->
+    <section class="view" id="view-orders">
+      <div class="section-head">
+        <div>
+          <h2>Orders &amp; Live Tracking</h2>
+          <p>Cryptographically confirmed orders with real-time stage progression, Haversine ETA, and idempotency receipts.</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="goStudioFromOrdersBtn">+ Order with Genie</button>
+      </div>
+      <div id="ordersListContainer"></div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       MODALS: Profile Safety Editor & Restaurant Menu Drawer
+       ====================================================================== -->
+  <div class="modal-backdrop" id="profileModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:20px;">Safety &amp; Dietary Profile</h3>
+          <p style="font-size:12.5px;color:var(--text-secondary);">Synced live to MCP resource <code>twiggy://profile/active</code> and enforced on every tool call.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" data-close-modal="profileModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid" style="margin-bottom:16px;">
+          <div class="field">
+            <label for="profName">Name</label>
+            <input type="text" id="profName" />
+          </div>
+          <div class="field">
+            <label for="profCity">City</label>
+            <select id="profCity">
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Pune">Pune</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="profDiet">Strict Diet Mode</label>
+            <select id="profDiet">
+              <option value="veg">Pure Vegetarian (veg)</option>
+              <option value="jain">Jain Friendly (no onion/garlic/root veg)</option>
+              <option value="egg">Eggetarian (veg + egg)</option>
+              <option value="nonveg">No Restriction (nonveg)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="profBudget">Target Meal Budget (₹)</label>
+            <input type="number" id="profBudget" min="100" max="10000" step="50" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:16px;">
+          <label for="profAddress">Verified Delivery Address (Locked against prompt injection)</label>
+          <input type="text" id="profAddress" />
+        </div>
+        <div class="field">
+          <label>Restricted Allergens (Hard-blocked at MCP cart boundary)</label>
+          <div class="check-pills" id="profAllergensGrid"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="profileModal">Cancel</button>
+        <button class="btn btn-primary" id="saveProfileBtn">Save &amp; Sync to MCP</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="menuModal" aria-hidden="true">
+    <div class="modal wide">
+      <div class="modal-header" id="menuModalHeader"></div>
+      <div class="modal-body" id="menuModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="menuModal">Close</button>
+        <button class="btn btn-primary" id="menuGoCartBtn">View Cart &amp; Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts: Load real dataset bundle, security, MCP engine, AI agent, eval, and app -->
+  <script src="js/data-bundle.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/mcp-engine.js"></script>
+  <script src="js/ai-agent.js"></script>
+  <script src="js/eval-runner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
